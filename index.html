@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malnutrisi - Aplikasi Edukasi Interaktif</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Roboto', sans-serif; 
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%); 
+            color: #fff; 
+            text-align: center; 
+            padding: 20px; 
+            margin: 0; 
+            overflow: hidden; 
+            position: relative;
+        }
+        /* Efek partikel latar belakang */
+        .particles { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            pointer-events: none; 
+            z-index: -1;
+        }
+        .particle { 
+            position: absolute; 
+            background: rgba(255, 255, 255, 0.1); 
+            border-radius: 50%; 
+            animation: float 6s infinite ease-in-out; 
+        }
+        @keyframes float { 
+            0%, 100% { transform: translateY(0px) rotate(0deg); } 
+            50% { transform: translateY(-20px) rotate(180deg); } 
+        }
+        h1 { 
+            color: #00d4ff; 
+            font-size: 3em; 
+            animation: glow 2s ease-in-out infinite alternate; 
+            text-shadow: 0 0 20px #00d4ff; 
+            margin-bottom: 10px;
+        }
+        @keyframes glow { 
+            from { text-shadow: 0 0 20px #00d4ff; } 
+            to { text-shadow: 0 0 30px #00d4ff, 0 0 40px #00d4ff; } 
+        }
+        .intro { 
+            background: rgba(255, 255, 255, 0.05); 
+            padding: 25px; 
+            border-radius: 20px; 
+            margin-bottom: 20px; 
+            backdrop-filter: blur(15px); 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .quiz { 
+            max-width: 750px; 
+            margin: auto; 
+            background: rgba(255, 255, 255, 0.95); 
+            color: #333; 
+            padding: 35px; 
+            border-radius: 25px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4); 
+            transition: all 0.4s ease; 
+            position: relative; 
+            overflow: hidden;
+        }
+        .quiz::before { 
+            content: ''; 
+            position: absolute; 
+            top: -50%; 
+            left: -50%; 
+            width: 200%; 
+            height: 200%; 
+            background: linear-gradient(45deg, transparent, rgba(0, 212, 255, 0.1), transparent); 
+            animation: rotate 10s linear infinite; 
+            z-index: -1;
+        }
+        @keyframes rotate { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+        button { 
+            background: linear-gradient(45deg, #ff0080, #ff8c00); 
+            color: white; 
+            border: none; 
+            padding: 18px 30px; 
+            margin: 12px; 
+            border-radius: 30px; 
+            cursor: pointer; 
+            font-size: 1.1em; 
+            font-weight: 700; 
+            transition: all 0.4s ease; 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3); 
+            position: relative; 
+            overflow: hidden;
+        }
+        button::before { 
+            content: ''; 
+            position: absolute; 
+            top: 0; 
+            left: -100%; 
+            width: 100%; 
+            height: 100%; 
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); 
+            transition: left 0.5s;
+        }
+        button:hover::before { left: 100%; }
+        button:hover { 
+            transform: scale(1.1) rotate(2deg); 
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+        }
+        .hidden { display: none; }
+        .result { 
+            font-size: 1.3em; 
+            margin-top: 25px; 
+            animation: bounceIn 1s ease-out;
+        }
+        @keyframes bounceIn { 
+            0% { transform: scale(0.3); opacity: 0; } 
+            50% { transform: scale(1.05); } 
+            70% { transform: scale(0.9); } 
+            100% { transform: scale(1); opacity: 1; } 
+        }
+        .chart { 
+            width: 100%; 
+            height: 280px; 
+            background: linear-gradient(to top, #2c3e50, #34495e); 
+            margin: 25px 0; 
+            display: flex; 
+            align-items: end; 
+            justify-content: space-around; 
+            border-radius: 15px; 
+            padding: 15px; 
+            position: relative;
+        }
+        .bar { 
+            background: linear-gradient(to top, #e74c3c, #f39c12); 
+            width: 25%; 
+            border-radius: 10px 10px 0 0; 
+            transition: height 2s cubic-bezier(0.68, -0.55, 0.265, 1.55); 
+            position: relative; 
+            cursor: pointer;
+        }
+        .bar:hover { transform: scale(1.05); }
+        .bar::after { 
+            content: attr(data-label); 
+            position: absolute; 
+            top: -30px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            color: #fff; 
+            font-weight: 700; 
+            opacity: 0; 
+            transition: opacity 0.3s;
+        }
+        .bar:hover::after { opacity: 1; }
+        .progress { 
+            width: 100%; 
+            height: 12px; 
+            background: rgba(255,255,255,0.2); 
+            border-radius: 6px; 
+            margin: 20px 0; 
+            overflow: hidden; 
+            position: relative;
+        }
+        .progress-bar { 
+            height: 100%; 
+            background: linear-gradient(90deg, #00d4ff, #090979); 
+            width: 0%; 
+            transition: width 0.6s ease; 
+            border-radius: 6px;
+        }
+        .icon { 
+            display: inline-block; 
+            width: 30px; 
+            height: 30px; 
+            margin-right: 10px; 
+            vertical-align: middle;
+        }
+        .emoji { font-size: 1.5em; margin: 0 5px; }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    <h1>Malnutrisi: Edukasi Interaktif</h1>
+    <div class="intro">
+        <p>Pelajari tentang malnutrisi melalui quiz seru ini! Jawab pertanyaan, lihat risiko Anda, dan dapatkan tips kesehatan. <span class="emoji">🍎</span> <span class="emoji">🥦</span></p>
+    </div>
+    
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <div class="quiz" id="quiz">
+        <div id="question1">
+            <h3><span class="icon">❓</span> Apa penyebab utama malnutrisi?</h3>
+            <button onclick="answer(1, 'a')"><span class="emoji">🥗</span> Kekurangan nutrisi</button>
+            <button onclick="answer(1, 'b')"><span class="emoji">🏃</span> Kelebihan olahraga</button>
+            <button onclick="answer(1, 'c')"><span class="emoji">😴</span> Tidur berlebihan</button>
+        </div>
+        <div id="question2" class="hidden">
+            <h3><span class="icon">🤔</span> Gejala malnutrisi termasuk?</h3>
+            <button onclick="answer(2, 'a')"><span class="emoji">😩</span> Kelelahan dan penurunan berat badan</button>
+            <button onclick="answer(2, 'b')"><span class="emoji">✨</span> Kulit bercahaya</button>
+            <button onclick="answer(2, 'c')"><span class="emoji">🙅</span> Tidak ada gejala</button>
+        </div>
+        <div id="question3" class="hidden">
+            <h3><span class="icon">💡</span> Cara pencegahan malnutrisi?</h3>
+            <button onclick="answer(3, 'a')"><span class="emoji">🍽️</span> Makan makanan seimbang</button>
+            <button onclick="answer(3, 'b')"><span class="emoji">💧</span> Minum air saja</button>
+            <button onclick="answer(3, 'c')"><span class="emoji">🚫</span> Hindari sayuran</button>
+        </div>
+        <div id="result" class="hidden result">
+            <h3><span class="emoji">🎉</span> Hasil Quiz Anda</h3>
+            <p id="score"></p>
+            <div class="chart">
+                <div class="bar" id="bar1" data-label="Risiko Rendah" style="height: 0%;"></div>
+                <div class="bar" id="bar2" data-label="Risiko Sedang" style="height: 0%;"></div>
+                <div class="bar" id="bar3" data-label="Risiko Tinggi" style="height: 0%;"></div>
+            </div>
+            <p id="advice"></p>
+        </div>
+    </div>
+
+    <script>
+        // Generate partikel latar belakang
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.width = particle.style.height = Math.random() * 10 + 5 + 'px';
+                particlesContainer.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        let score = 0;
+        let answers = {1: 'a', 2: 'a', 3: 'a'}; // Jawaban benar
+        let currentQuestion = 1;
+
+        function answer(q, choice) {
+            if (choice === answers[q]) score++;
+            document.getElementById('question' + q).classList.add('hidden');
+            currentQuestion++;
+            updateProgress();
+            if (q < 3) {
+                document.getElementById('question' + (q + 1)).classList.remove('hidden');
+            } else {
+                showResult();
+            }
+        }
+
+        function updateProgress() {
+            let progress = (currentQuestion - 1) / 3 * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResult() {
+            document.getElementById('result').classList.remove('hidden');
+            let percentage = (score / 3) * 100;
+            document.getElementById('score').textContent = `Skor Anda: ${score}/3 (${percentage.toFixed(0)}%)`;
+            
+            // Animasi grafik risiko
+            let lowRisk = percentage;
+            let medRisk = (100 - percentage) / 2;
+            let highRisk = (100 - percentage) / 2;
+            document.getElementById('bar1').style.height = lowRisk + '%';
+            document.getElementById('bar2').style.height = medRisk + '%';
+            document.getElementById('bar3').style.height = highRisk + '%';
+            
+            let advice = score === 3 ? "Luar biasa! Anda paham betul tentang malnutrisi. Terus jaga pola makan sehat! <span class='emoji'>🌟</span>" : 
+                         score >= 1 ? "Bagus, tapi pelajari lebih lanjut tentang nutrisi seimbang untuk mencegah malnutrisi. <span class='emoji'>📚</span>" : 
+                         "Perlu belajar lebih banyak. Malnutrisi bisa dicegah dengan pola makan sehat dan konsultasi dokter. <span class='emoji'>🏥</span>";
+            document.getElementById('advice').innerHTML = advice;
+        }
+    </script>
+</body>
+</html>
